@@ -13,6 +13,53 @@ let page,slide=0,resizeView
 function menuOpen(on){nav.classList.toggle('open',on);menu.setAttribute('aria-expanded',on);menu.textContent=on?'×':'☰'}
 menu.onclick=()=>menuOpen(!nav.classList.contains('open'))
 nav.onclick=()=>menuOpen(false)
+$('#draft').hidden=!draft
+const refURL='https://doi.org/10.2307/4629310'
+const imageURL=i=>i===2||i===7?'https://commons.wikimedia.org/wiki/File:'+(i===2?'沈周-夜坐圖.jpg':'沈周京江送别图卷.png'):i===1?'https://www.dpm.org.cn/bigimg/624/0':works[i].url
+const record=w=>[w.date==='明代'?'明代':'明 · '+w.date,w.medium,w.vertical?'立轴':'手卷'].join('　')
+function locationName(x,y){
+ const h=x<34?'左':x>66?'右':'中',v=y<34?'上':y>66?'下':'中'
+ return h+v==='中中'?'中部':h+v+'部'
+}
+function teamPage(){
+ return `<article class="essay"><div class="eyebrow">HUMA 1660 · 第十八组</div><h2>策展团队</h2>
+ <div class="prose"><table><thead><tr><th>姓名</th><th>主要分工</th></tr></thead><tbody>${team.map(m=>`<tr><td>${m.name}</td><td>${m.role}</td></tr>`).join('')}</tbody></table></div>${go('home','回到首页')}</article>`
+}
+function compare(){
+ return `<article class="directory comparison"><div class="eyebrow">文徵明 · 作品对读</div><h2>楼居图与丛桂斋图</h2>
+ <div class="dual">${[5,6].map(n=>{
+  const w=works[n-1]
+  return `<section><h3><a href="#${n}">${num(n)}　${w.title} ↗</a></h3>
+  <div class="pairFrame"><img src="${art(n)}" alt="${w.title}"></div><small>全图</small>
+  <div class="pick"><button class="active" aria-pressed="true">全图</button>${w.points.map(p=>`<button aria-pressed="false">${p[0]}</button>`).join('')}</div>
+  <div class="meta">${record(w)}<br>${link(w.url,w.place)}　${w.size} cm</div></section>`
+ }).join('')}</div><div class="pager"><a href="#5">${prev} 楼居图</a><a href="#6">丛桂斋图 ${arrow}</a></div></article>`
+}
+function bindCompare(){
+ resizeView=()=>$$('.pick .active').forEach(btn=>btn.click())
+ $$('.dual section').forEach((el,i)=>{
+  const w=works[i+4],img=el.querySelector('img'),buttons=el.querySelectorAll('button')
+  buttons.forEach((btn,k)=>btn.onclick=()=>{
+   buttons.forEach(t=>{t.classList.toggle('active',btn===t);t.setAttribute('aria-pressed',btn===t)})
+   const [label,x,y,m]=w.points[k-1]||['全图',50,50,1]
+   const position=()=>{
+    if(!img.naturalWidth)return
+    const fit=Math.min(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight)
+    const width=img.naturalWidth*fit,height=img.naturalHeight*fit
+    const center=(pos,dim,limit)=>{
+     const max=Math.max(0,(dim*m-limit)/2)
+     return Math.min(max,Math.max(-max,(.5-pos/100)*dim*m))
+    }
+    const dx=center(x,width,img.clientWidth),dy=center(y,height,img.clientHeight)
+    img.style.transform='translate('+dx+'px,'+dy+'px) scale('+m+')'
+   }
+   img.onload=position
+   position()
+   el.querySelector('small').textContent=k?'《'+w.title+'》局部 · '+locationName(x,y)+' · '+label:'全图'
+   img.alt=w.title+' · '+label
+  })
+ })
+}
 function cover(){
  const n=[1,7,8][slide],w=works[n-1]
  main.innerHTML=`<div class="landscape" style="background-image:url(${art(n)});background-position:${[69,76,77][slide]}% center"></div>
@@ -21,6 +68,7 @@ function cover(){
  <h1>山水有情<small>吴门</small></h1>
  <p>明代吴门山水中的空间布局、人物距离与寄意</p>
  ${go('intro','进入展览')}
+ <a class="credits" href="#team">策展团队${team.some(m=>m.name)?'　'+team.map(m=>m.name).filter(Boolean).join(' · '):''} ↗</a>
  </section>
  <div class="foot"><div class="carousel"><button aria-label="上一幅封面">${prev}</button><b>${num(slide+1)}</b><span><i style="width:${(slide+1)/3*100}%"></i></span>03<button aria-label="下一幅封面">${arrow}</button></div>
  <a class="legend" href="#${n}">明 · ${w.author}《${w.title}》局部 ↗</a></div>`
@@ -28,10 +76,10 @@ function cover(){
 }
 function section(key){
  const i=key==='unit2'?1:0
- return `<article class="unit"><div class="pagePic" style="background-image:url(${art(i?6:1)})"></div><div><div class="eyebrow">${unit(i)} ／ ${i?'05 — 08':'01 — 04'}</div><h2>${units[i][0]}</h2><p>${units[i][1]}</p>${go(i?5:1,'开始观画')}</div></article>`
+ return `<article class="unit"><div class="pagePic" style="background-image:url(${art(i?6:1)})"><a href="#${i?6:1}">《${works[i?5:0].title}》局部 ↗</a></div><div><div class="eyebrow">${unit(i)} ／ ${i?'05 — 08':'01 — 04'}</div><h2>${units[i][0]}</h2><p>${units[i][1]}</p>${go(i?5:1,'开始观画')}</div></article>`
 }
 function detail(n,x,y,size,caption){
- return `<a href="#${n}" class="detail"><div role="img" aria-label="${caption}" style="background-image:url(${art(n)});background-size:${size}%;background-position:${x}% ${y}%"></div><span>${caption} <em>局部 ↗</em></span></a>`
+ return `<a href="#${n}" class="detail"><div role="img" aria-label="${caption}" style="background-image:url(${art(n)});background-size:${size}%;background-position:${x}% ${y}%"></div><span>${caption} <em>局部 · ${locationName(x,y)} ↗</em></span></a>`
 }
 function essay(key){
  const first=key==='intro',last=key==='end'
@@ -39,23 +87,24 @@ function essay(key){
  <h2>${first?'山水有情':last?'水上往来，隔岸相望':'从独坐到相对'}</h2>
  ${first?'':last?`<div class="pairs">${detail(1,44,50,255,'石湖清胜图 · 游舟')}${detail(8,45,78,377,'京江送别图 · 离舟')}</div>`:`<div class="pairs">${detail(3,66,81,185,'夜坐图 · 灯前独坐')}${detail(4,61,65,790,'事茗图 · 过桥相访')}${detail(5,70,45,200,'楼居图 · 楼上对谈')}</div>`}
  <div class="prose">${paragraphs(first?intro:last?endText:['从灯前独坐，到过桥相访，再到楼上对谈。沈周的山林围住了一间屋，唐寅的板桥把屋子向来客敞开，文徵明索性让两个人坐到没有墙挡着的楼上。','再读一遍“事茗”。这两个字既指向窗前的茶事，又是朋友的别号。从这里开始，我们多问一个问题。画家把这处山水送给谁，又盼他怎样在这里生活？'])}</div>
+ ${first?'<aside class="cite">文以诚，〈Family Properties〉，1982 年，第 8–13 页。'+link(refURL,'论文出处')+'</aside>':''}
  ${go(first?'unit1':last?'sources':'unit2',first?'第一单元 · 缘景抒怀':last?'文献与图源':'第二单元 · 情有所寄')}</article>`
 }
 function indexPage(){
- return `<article class="directory"><div class="eyebrow">展览全览</div><h2>作品目录</h2>
+ return `<article class="directory"><div class="eyebrow">展览全览</div><h2>作品目录</h2><div class="shortcut"><a href="#intro">策展导言</a><a href="#compare">05 / 06　文徵明对读</a><a href="#end">结语</a><a href="#team">策展团队</a></div>
  ${units.map(([title],u)=>`<h3><a href="#unit${u+1}">${unit(u)}　${title} ↗</a></h3>
- <div class="grid">${works.map((w,i)=>Math.floor(i/4)===u?`<a href="#${i+1}"><div style="background-image:url(${art(i+1)});background-position:${['64% 40%','50% 54%','50% 86%','60% 50%','55% 44%','center','67% 77%','46% 65%'][i]}"></div><b>${num(i+1)}</b> ${w.title}<small>${w.author} · ${w.verb}</small></a>`:'').join('')}</div>${u?'':'<a href="#bridge" class="jump">单元之间 · 从独坐到相对 ↗</a>'}`).join('')}
+ <div class="grid">${works.map((w,i)=>Math.floor(i/4)===u?`<a href="#${i+1}"><div style="background-image:url(${art(i+1)});background-position:${['64% 40%','50% 54%','50% 86%','60% 50%','55% 44%','center','67% 77%','46% 65%'][i]}"><span class="crop">局部</span></div><b>${num(i+1)}</b> ${w.title}<small>${w.author} · ${w.verb}</small></a>`:'').join('')}</div>${u?'':'<a href="#bridge" class="jump">单元之间 · 从独坐到相对 ↗</a>'}`).join('')}
  <a href="#end" class="jump">结语 · 水上往来，隔岸相望 ↗</a></article>`
 }
 function sources(){
  return `<article class="essay sources"><div class="eyebrow">HUMA 1660 · 第十八组</div><h2>文献与图源</h2><div class="prose"><h3>参考文献</h3>
- <p>文以诚（Richard Vinograd）. “Family Properties: Personal Context and Cultural Pattern in Wang Meng’s ‘Pien Mountains’ of 1366.” <i>Ars Orientalis</i> 13 (1982), 1–29，参见第 8–13 页。</p>
- <p>刘九庵：《吴门画家之别号图鉴别举例》，《故宫博物院院刊》1990 年第 3 期。</p>
+ <p>文以诚（Richard Vinograd）. “Family Properties: Personal Context and Cultural Pattern in Wang Meng’s ‘Pien Mountains’ of 1366.” <i>Ars Orientalis</i> 13 (1982), 1–29，参见第 8–13 页。${link(refURL,'DOI 10.2307/4629310')}</p>
+ <p>刘九庵：《吴门画家之别号图及鉴别举例》，《故宫博物院院刊》1990 年第 3 期。</p>
  <p>何慕文：《如何读中国画——大都会艺术博物馆藏中国书画精品导览》，北京大学出版社，2015 年。</p>
  <h3>馆藏记录与图版</h3><p>作品按观展顺序排列。尺寸以厘米为单位，纵在前、横在后。封面和对读图均为局部，展品页可查看所用完整图版。</p>
- ${works.map((w,i)=>`<section><b>${num(i+1)}　${w.author}《${w.title}》</b><br>${link(w.url,w.place)} ${w.id||''}　${w.size} cm
- ${i===2||i===7?'<br>'+link('https://commons.wikimedia.org/wiki/File:'+(i===2?'沈周-夜坐圖.jpg':'沈周京江送别图卷.png'),'图版 · Wikimedia Commons'):''}
- ${i===1?link('https://www.dpm.org.cn/bigimg/624/0','高清浏览'):''}</section>`).join('')}
+ ${works.map((w,i)=>`<section><b><a href="#${i+1}">${num(i+1)}　${w.author}《${w.title}》</a></b><br>${record(w)}　${w.size} cm
+ <br>${link(w.url,w.place+' · 馆藏记录')} ${w.id||''}　${link(imageURL(i),i===2||i===7?'图版 · Wikimedia Commons':'馆方图版')}
+ ${i===2?'<br>明沈周夜坐圖　軸。國立故宮博物院，臺北，'+link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+' @ www.npm.gov.tw':''}</section>`).join('')}
  <small>HUMA 1660 · GROUP 18　｜　标题字体 Ma Shan Zheng · <a href="OFL.txt">OFL</a></small></div>${go('home','返回首页')}</article>`
 }
 function exhibit(n){
@@ -64,13 +113,15 @@ function exhibit(n){
  <section class="viewer">
  <div class="stage"><img draggable="false" alt="${w.title}，${w.points.map(p=>p[0]).join('、')}" src="${art(n)}"></div>
  <button class="loading" disabled>正在加载图版…</button><div class="tools"><button title="缩小" aria-label="缩小">−</button><button title="全图" class="fit">全图</button><button title="放大" aria-label="放大">＋</button><button title="全屏观画" aria-label="全屏观画">⛶</button></div>
- <div class="overview"><button title="点击缩略图移动视野" aria-label="全图导航"><img draggable="false" alt="" src="${art(n)}"><i></i></button><small>拖动观画 · 缩放看细节</small></div>
+ <div class="overview"><button title="点击缩略图移动视野" aria-label="全图导航"><img draggable="false" alt="" src="${art(n)}"><i></i></button><small class="viewLabel">拖动观画 · 缩放看细节</small></div>
  <div class="points">${w.points.map(p=>`<button>${p[0]}</button>`).join('')}</div>
  </section>
  <section class="reading"><div class="scroll"><div class="eyebrow"><a href="#unit${u+1}">${unit(u)} · ${units[u][0]}</a></div>
- <h2>${w.title}</h2><div class="meta">${w.author}　${w.date}　${w.vertical?'立轴':'手卷'}<br>${link(w.url,w.place)}　${w.size} cm</div>
- <h3>${num(n)}　${w.verb}</h3>${paragraphs(w.text)}
- ${n===8?'<figure><img src="art/9.jpg" alt="舟中人与岸上送行者隔水相揖"><figcaption>《京江送别图》局部 · 隔水相揖</figcaption></figure>':''}
+ <h2>${w.title}</h2><div class="meta">${w.author}　${record(w)}<br>${link(w.url,w.place)}　${w.size} cm</div>
+ <div class="shortcut">${n===5||n===6?'<a href="#compare">05 / 06　并排对读 ↗</a>':''}<a href="#sources">文献与图源</a></div>
+ <h3>${num(n)}　${w.verb}</h3>${w.text.map((p,i)=>`<p>${p}${i===1?`<sup><a href="${w.url}" target="_blank" rel="noopener" aria-label="查看馆藏资料">〔${num(n)}〕</a></sup>`:''}</p>`).join('')}
+ <aside class="cite" id="note-${n}">〔${num(n)}〕${link(w.url,w.place+'《'+w.title+'》馆藏说明')} ${w.id||''}<br>${link(imageURL(n-1),'图版来源')}${n===4?'　<a href="#sources">别号图相关文献 ↗</a>':''}</aside>
+ ${n===8?'<figure><img src="art/9.jpg" alt="舟中人与岸上送行者隔水相揖"><figcaption>《京江送别图》局部 · 画幅中下部 · 隔水相揖</figcaption></figure>':''}
  </div><div class="pager"><a href="#${n===1?'unit1':n===5?'bridge':n-1}" aria-label="上一页">${prev}</a><a href="#index">${num(n)} / ${num(works.length)}</a><a href="#${n===4?'bridge':n===works.length?'end':n+1}">${n===4?'单元对读':n===works.length?'结语':'下一幅'} ${arrow}</a></div></section></article>`
  viewer(w)
 }
@@ -86,6 +137,8 @@ function viewer(w){
   let fw=Math.min(1,s.clientWidth/(W*z)),fh=Math.min(1,s.clientHeight/(H*z))
   Object.assign(frame.style,{width:fw*100+'%',height:fh*100+'%',left:(.5-x/(W*z)-fw/2)*100+'%',top:(.5-y/(H*z)-fh/2)*100+'%'})
   box.classList.toggle('zoomed',z>1)
+  const cx=50-100*x/(W*z),cy=50-100*y/(H*z)
+  box.querySelector('.viewLabel').textContent='《'+w.title+'》'+(z>1?'局部 · '+locationName(cx,cy):'全图')
   s.style.cursor=z>1?'grab':'zoom-in'
  }
  function reset(){
@@ -156,13 +209,20 @@ function viewer(w){
 }
 function render(){
  page=location.hash.slice(1)||'home';resizeView=null;menuOpen(false)
- if(![...order,'unit1','unit2','index','sources'].includes(page))page='home'
+ if(![...order,'unit1','unit2','index','sources','team','compare'].includes(page))page='home'
  document.body.className=page==='home'?'home':+page?'work':'inner'
  $$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(+page||page.startsWith('unit')?'index':page)))
  if(page==='home')cover()
  else if(+page)exhibit(+page)
+ else if(page==='team')main.innerHTML=teamPage()
+ else if(page==='compare'){main.innerHTML=compare();bindCompare()}
  else main.innerHTML=page==='index'?indexPage():page==='sources'?sources():page.startsWith('unit')?section(page):essay(page)
+ if(page==='unit2'||page==='bridge'){
+  const entry=$('.go')
+  entry.insertAdjacentHTML('beforebegin','<a class="compareLink" href="#compare">并排查看《楼居图》和《丛桂斋图》 ↗</a>')
+ }
  syncMusic()
+ if(!player.hidden)collapse(true)
  window.scrollTo(0,0)
  document.title=(+page?works[page-1].title+' · ':'')+'山水有情 · HUMA 1660 Group 18'
 }
@@ -172,6 +232,7 @@ document.onkeydown=e=>{
  if(e.key==='Escape'){menuOpen(false);$('.expanded .tools button:last-child')?.click()}
  if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey)return
  const d=e.key==='ArrowRight'?1:-1
+ if(page==='compare'){location.hash=d>0?'6':'5';return}
  if(page==='home')$$('.carousel button')[d>0?1:0].click()
  else if(+page)$$('.pager a')[d>0?2:0].click()
  else if(d>0)$('.go')?.click()
@@ -196,7 +257,7 @@ const playlist=[
 const music=$('#music'),player=$('#player'),fold=$('#fold'),embed=$('#embed')
 let current=-1
 function syncMusic(){
- const n=Number(page)||({bridge:4,unit2:5,end:8}[page]||0)
+ const n=Number(page)||({bridge:4,unit2:5,compare:5,end:8}[page]||0)
  const [title,bvid]=playlist[n]
  const label='《'+title+'》DJ'
  music.title=music.ariaLabel=(player.hidden?'开启':'关闭')+'配乐 '+label
