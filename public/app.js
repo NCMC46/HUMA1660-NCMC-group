@@ -180,18 +180,24 @@ document.onkeydown=e=>{
  else if(page==='unit1')location.hash='intro'
  else location.hash='home'
 }
-let audio,timer,step=0
-$('#music').onclick=async()=>{
- const b=$('#music')
- if(timer){clearInterval(timer);timer=null;audio.close();b.setAttribute('aria-pressed','false');return}
- audio=new AudioContext();await audio.resume();b.setAttribute('aria-pressed','true')
- const pluck=()=>{
- const base=[0,7,14,12,9,7,2,4,0,12,9,7,4,2,7,0][step++%16]
- for(let k=1;k<=4;k++){
-  let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime
-  o.frequency.value=146.83*k*2**(base/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.072/k,t+.035);g.gain.exponentialRampToValueAtTime(.00001,t+5/k)
-  o.connect(g).connect(audio.destination);o.start();o.stop(t+5)
- }}
- pluck();timer=setInterval(pluck,1900)
+const music=$('#music'), track=$('#soundtrack')
+track.volume=.42
+function musicState(on,action){
+ music.setAttribute('aria-pressed',String(on))
+ music.title=music.ariaLabel=action+'《烟波入画》 · 古风 DJ'
+ music.querySelector('span').textContent=on?'烟波入画':'音乐'
+}
+musicState(false,'播放')
+track.onplaying=()=>musicState(true,'暂停')
+track.onpause=()=>musicState(false,'播放')
+music.onclick=async()=>{
+ if(!track.paused){track.pause();return}
+ if(track.error)track.load()
+ try{await track.play()}
+ catch(err){
+  if(err.name==='AbortError')return
+  musicState(false,'重试播放')
+  music.querySelector('span').textContent='重试'
+ }
 }
 render()

@@ -9,7 +9,7 @@ HUMA 1660 第十八组线上展览 · [查看展览](https://huma1660-group18.pa
 - public/catalog.js 内的 intro、units、works、endText 对应导言、单元、八件作品及结语。每件作品的 text 数组每项是一段文字。段落中有英文单引号时请转义。
 - public/art/1.jpg 至 8.jpg 与目录顺序相同，9.jpg 是《京江送别图》局部。points 数组依次记录局部名称、从左和从上数的百分比、相对全图的倍率。
 - 作品换图后请检查 public/app.js 的 initial 初始视野、目录缩略图及 detail 对读局部，并更新馆藏链接与图源。展品页可用 #1 至 #8 直接访问。
-- public/style.css 控制外观，public/app.js 包含观画、导览和可选合成音乐。标题字使用 Ma Shan Zheng 子集，授权见 public/OFL.txt。图版来源见站内文献与图源页。
+- public/style.css 控制外观，public/app.js 包含观画、导览和音乐控制。public/yanbo.mp3 为原创古风电子配乐《烟波入画》。标题字使用 Ma Shan Zheng 子集，授权见 public/OFL.txt。图版来源见站内文献与图源页。
 
 ## 本地查看
 
