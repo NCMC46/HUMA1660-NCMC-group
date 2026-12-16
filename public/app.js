@@ -1,0 +1,185 @@
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const main=$('main'),nav=$('nav'),menu=$('#menu')
+const num=n=>String(n).padStart(2,'0')
+const arrow='<svg width="34" height="16" viewBox="0 0 34 16" fill="none" stroke="currentColor"><path d="M0 8H33L25 1M33 8L25 15"/></svg>'
+const prev='<span class="left">'+arrow+'</span>'
+const paragraphs=a=>a.map(p=>'<p>'+p+'</p>').join('')
+const go=(key,label)=>`<a class="go" href="#${key}">${label}${arrow}</a>`
+const link=(url,label)=>`<a target="_blank" rel="noopener noreferrer" href="${url}">${label} ↗</a>`
+const art=n=>'art/'+n+'.jpg'
+const unit=i=>i?'第二单元':'第一单元'
+const order=['intro',...works.flatMap((w,i)=>i===4?['bridge',i+1]:[i+1]),'end'].map(String)
+let page,slide=0,resizeView
+function menuOpen(on){nav.classList.toggle('open',on);menu.setAttribute('aria-expanded',on);menu.textContent=on?'×':'☰'}
+menu.onclick=()=>menuOpen(!nav.classList.contains('open'))
+nav.onclick=()=>menuOpen(false)
+function cover(){
+ const n=[1,7,8][slide],w=works[n-1]
+ main.innerHTML=`<div class="landscape" style="background-image:url(${art(n)});background-position:${[69,76,77][slide]}% center"></div>
+ <section class="cover">
+ <div class="eyebrow">明代吴门山水画线上展</div>
+ <h1>山水有情<small>吴门</small></h1>
+ <p>明代吴门山水中的空间布局、人物距离与寄意</p>
+ ${go('intro','进入展览')}
+ </section>
+ <div class="foot"><div class="carousel"><button aria-label="上一幅封面">${prev}</button><b>${num(slide+1)}</b><span><i style="width:${(slide+1)/3*100}%"></i></span>03<button aria-label="下一幅封面">${arrow}</button></div>
+ <a class="legend" href="#${n}">明 · ${w.author}《${w.title}》局部 ↗</a></div>`
+ $$('.carousel button').forEach((btn,i)=>btn.onclick=()=>{slide=(slide+(i?1:2))%3;cover();$$('.carousel button')[i].focus({preventScroll:true})})
+}
+function section(key){
+ const i=key==='unit2'?1:0
+ return `<article class="unit"><div class="pagePic" style="background-image:url(${art(i?6:1)})"></div><div><div class="eyebrow">${unit(i)} ／ ${i?'05 — 08':'01 — 04'}</div><h2>${units[i][0]}</h2><p>${units[i][1]}</p>${go(i?5:1,'开始观画')}</div></article>`
+}
+function detail(n,x,y,size,caption){
+ return `<a href="#${n}" class="detail"><div role="img" aria-label="${caption}" style="background-image:url(${art(n)});background-size:${size}%;background-position:${x}% ${y}%"></div><span>${caption} <em>局部 ↗</em></span></a>`
+}
+function essay(key){
+ const first=key==='intro',last=key==='end'
+ return `<article class="essay"><div class="eyebrow">${first?'策展导言':last?'结语 · 首尾对读':'单元之间 · 局部对读'}</div>
+ <h2>${first?'山水有情':last?'水上往来，隔岸相望':'从独坐到相对'}</h2>
+ ${first?'':last?`<div class="pairs">${detail(1,44,50,255,'石湖清胜图 · 游舟')}${detail(8,45,78,377,'京江送别图 · 离舟')}</div>`:`<div class="pairs">${detail(3,66,81,185,'夜坐图 · 灯前独坐')}${detail(4,61,65,790,'事茗图 · 过桥相访')}${detail(5,70,45,200,'楼居图 · 楼上对谈')}</div>`}
+ <div class="prose">${paragraphs(first?intro:last?endText:['从灯前独坐，到过桥相访，再到楼上对谈。沈周的山林围住了一间屋，唐寅的板桥把屋子向来客敞开，文徵明索性让两个人坐到没有墙挡着的楼上。','再读一遍“事茗”。这两个字既指向窗前的茶事，又是朋友的别号。从这里开始，我们多问一个问题。画家把这处山水送给谁，又盼他怎样在这里生活？'])}</div>
+ ${go(first?'unit1':last?'sources':'unit2',first?'第一单元 · 缘景抒怀':last?'文献与图源':'第二单元 · 情有所寄')}</article>`
+}
+function indexPage(){
+ return `<article class="directory"><div class="eyebrow">展览全览</div><h2>作品目录</h2>
+ ${units.map(([title],u)=>`<h3><a href="#unit${u+1}">${unit(u)}　${title} ↗</a></h3>
+ <div class="grid">${works.map((w,i)=>Math.floor(i/4)===u?`<a href="#${i+1}"><div style="background-image:url(${art(i+1)});background-position:${['64% 40%','50% 54%','50% 86%','60% 50%','55% 44%','center','67% 77%','46% 65%'][i]}"></div><b>${num(i+1)}</b> ${w.title}<small>${w.author} · ${w.verb}</small></a>`:'').join('')}</div>${u?'':'<a href="#bridge" class="jump">单元之间 · 从独坐到相对 ↗</a>'}`).join('')}
+ <a href="#end" class="jump">结语 · 水上往来，隔岸相望 ↗</a></article>`
+}
+function sources(){
+ return `<article class="essay sources"><div class="eyebrow">HUMA 1660 · 第十八组</div><h2>文献与图源</h2><div class="prose"><h3>参考文献</h3>
+ <p>文以诚（Richard Vinograd）. “Family Properties: Personal Context and Cultural Pattern in Wang Meng’s ‘Pien Mountains’ of 1366.” <i>Ars Orientalis</i> 13 (1982), 1–29，参见第 8–13 页。</p>
+ <p>刘九庵：《吴门画家之别号图鉴别举例》，《故宫博物院院刊》1990 年第 3 期。</p>
+ <p>何慕文：《如何读中国画——大都会艺术博物馆藏中国书画精品导览》，北京大学出版社，2015 年。</p>
+ <h3>馆藏记录与图版</h3><p>作品按观展顺序排列。尺寸以厘米为单位，纵在前、横在后。封面和对读图均为局部，展品页可查看所用完整图版。</p>
+ ${works.map((w,i)=>`<section><b>${num(i+1)}　${w.author}《${w.title}》</b><br>${link(w.url,w.place)} ${w.id||''}　${w.size} cm
+ ${i===2||i===7?'<br>'+link('https://commons.wikimedia.org/wiki/File:'+(i===2?'沈周-夜坐圖.jpg':'沈周京江送别图卷.png'),'图版 · Wikimedia Commons'):''}
+ ${i===1?link('https://www.dpm.org.cn/bigimg/624/0','高清浏览'):''}</section>`).join('')}
+ <small>HUMA 1660 · GROUP 18　｜　标题字体 Ma Shan Zheng · <a href="OFL.txt">OFL</a></small></div>${go('home','返回首页')}</article>`
+}
+function exhibit(n){
+ const w=works[n-1],u=n>4?1:0
+ main.innerHTML=`<article class="exhibit">
+ <section class="viewer">
+ <div class="stage"><img draggable="false" alt="${w.title}，${w.points.map(p=>p[0]).join('、')}" src="${art(n)}"></div>
+ <div class="tools"><button title="缩小" aria-label="缩小">−</button><button title="全图" class="fit">全图</button><button title="放大" aria-label="放大">＋</button><button title="全屏观画" aria-label="全屏观画">⛶</button></div>
+ <div class="overview"><button title="点击缩略图移动视野" aria-label="全图导航"><img draggable="false" alt="" src="${art(n)}"><i></i></button><small>拖动观画 · 缩放看细节</small></div>
+ <div class="points">${w.points.map(p=>`<button>${p[0]}</button>`).join('')}</div>
+ </section>
+ <section class="reading"><div class="scroll"><div class="eyebrow"><a href="#unit${u+1}">${unit(u)} · ${units[u][0]}</a></div>
+ <h2>${w.title}</h2><div class="meta">${w.author}　${w.date}　${w.vertical?'立轴':'手卷'}<br>${link(w.url,w.place)}　${w.size} cm</div>
+ <h3>${num(n)}　${w.verb}</h3>${paragraphs(w.text)}
+ ${n===8?'<figure><img src="art/9.jpg" alt="舟中人与岸上送行者隔水相揖"><figcaption>《京江送别图》局部 · 隔水相揖</figcaption></figure>':''}
+ </div><div class="pager"><a href="#${n===1?'unit1':n===5?'bridge':n-1}" aria-label="上一页">${prev}</a><a href="#index">${num(n)} / ${num(works.length)}</a><a href="#${n===4?'bridge':n===works.length?'end':n+1}">${n===4?'单元对读':n===works.length?'结语':'下一幅'} ${arrow}</a></div></section></article>`
+ viewer(w)
+}
+function viewer(w){
+ const box=$('.viewer'),s=$('.stage'),img=$('.stage img'),buttons=$$('.tools button'),pts=$$('.points button')
+ const map=$(".overview button"), frame=$(".overview i");let z=1,x=0,y=0,W,H,pointers=new Map(),pinch
+ function draw(){
+  let dx=Math.max(0,(W*z-s.clientWidth)/2),dy=Math.max(0,(H*z-s.clientHeight)/2)
+  x=Math.min(dx,Math.max(-dx,x));y=Math.min(dy,Math.max(-dy,y))
+  img.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${z})`
+  buttons[0].disabled=z<=1;buttons[2].disabled=z>=16
+  buttons[1].textContent='全图'
+  let fw=Math.min(1,s.clientWidth/(W*z)),fh=Math.min(1,s.clientHeight/(H*z))
+  Object.assign(frame.style,{width:fw*100+'%',height:fh*100+'%',left:(.5-x/(W*z)-fw/2)*100+'%',top:(.5-y/(H*z)-fh/2)*100+'%'})
+  box.classList.toggle('zoomed',z>1)
+  s.style.cursor=z>1?'grab':'zoom-in'
+ }
+ function reset(){
+  if(!img.naturalWidth)return
+  const k=Math.min(s.clientWidth/img.naturalWidth,s.clientHeight/img.naturalHeight)
+  W=k*img.naturalWidth;H=k*img.naturalHeight;img.style.width=W+'px'
+  z=1;x=y=0;pts.forEach(p=>p.classList.remove('active'));draw()
+ }
+ function locate(cx,cy){x=(.5-cx)*W*z;y=(.5-cy)*H*z;draw()}
+ function initial(){
+  reset();if(!W)return
+  const i=works.indexOf(w)
+  z=Math.min(i===3?4.8:3.1,Math.max(s.clientWidth/W,s.clientHeight/H))
+  locate([.65,.5,.5,.588,.5,.55,.63,.48][i],[.56,.59,.75,.56,.47,.57,.64,.58][i])
+ }
+ function adapt(){
+  if(!W)return
+  const a=.5-x/(W*z),b=.5-y/(H*z),k=z
+  reset();z=k;locate(a,b)
+ }
+ map.onclick=e=>{
+  if(!W)return
+  let r=map.getBoundingClientRect()
+  if(z===1)z=3
+  pts.forEach(p=>p.classList.remove('active'))
+  locate((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+ }
+ resizeView=adapt;img.onload=initial;if(img.complete)initial()
+ function zoom(f,px=0,py=0){
+  if(!W)return
+  const nz=Math.min(16,Math.max(1,z*f))
+  x=px+(x-px)*nz/z;y=py+(y-py)*nz/z;z=nz;draw()
+  if(z===1)reset()
+ }
+ pts.forEach((b,i)=>b.onclick=()=>{
+  if(!W)return
+  const [,cx,cy,m]=w.points[i];z=m;x=(.5-cx/100)*W*z;y=(.5-cy/100)*H*z
+  pts.forEach(p=>p.classList.toggle('active',p===b));draw()
+ })
+ buttons[0].onclick=()=>zoom(.67);buttons[1].onclick=reset;buttons[2].onclick=()=>zoom(1.5)
+ buttons[3].onclick=()=>{const big=box.classList.toggle('expanded');buttons[3].textContent=big?'×':'⛶';buttons[3].ariaLabel=buttons[3].title=big?'退出全屏':'全屏观画';document.body.classList.toggle('lock',big);adapt()}
+ const local=e=>{const r=s.getBoundingClientRect();return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2]}
+ s.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),...local(e))}
+ const dist=()=>{let [a,b]=pointers.values();return Math.hypot(a[0]-b[0],a[1]-b[1])||1}
+ let tap
+ s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);pointers.set(e.pointerId,local(e));tap=pointers.size===1?local(e):null;if(pointers.size===2)pinch=dist()}
+ s.onpointermove=e=>{
+  if(!pointers.has(e.pointerId)||!W)return
+  const [a,b]=pointers.get(e.pointerId),[c,d]=local(e);pointers.set(e.pointerId,[c,d])
+  if(tap&&Math.hypot(c-tap[0],d-tap[1])>4)tap=null
+  if(pointers.size===2){let r=dist(),[p,q]=pointers.values();zoom(r/pinch,(p[0]+q[0])/2,(p[1]+q[1])/2);pinch=r}
+  else{x+=c-a;y+=d-b;draw()}
+ }
+ s.onpointerup=e=>{pointers.delete(e.pointerId);if(tap&&z<=5)zoom(1.7,...tap);tap=null}
+ s.onpointercancel=e=>{pointers.delete(e.pointerId);tap=null}
+}
+function render(){
+ page=location.hash.slice(1)||'home';resizeView=null;menuOpen(false)
+ if(![...order,'unit1','unit2','index','sources'].includes(page))page='home'
+ document.body.className=page==='home'?'home':+page?'work':'inner'
+ $$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(+page||page.startsWith('unit')?'index':page)))
+ if(page==='home')cover()
+ else if(+page)exhibit(+page)
+ else main.innerHTML=page==='index'?indexPage():page==='sources'?sources():page.startsWith('unit')?section(page):essay(page)
+ window.scrollTo(0,0)
+ document.title=(+page?works[page-1].title+' · ':'')+'山水有情 · HUMA 1660 Group 18'
+}
+window.onresize=()=>resizeView?.()
+window.onhashchange=render
+document.onkeydown=e=>{
+ if(e.key==='Escape'){menuOpen(false);$('.expanded .tools button:last-child')?.click()}
+ if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey)return
+ const d=e.key==='ArrowRight'?1:-1
+ if(page==='home')$$('.carousel button')[d>0?1:0].click()
+ else if(+page)$$('.pager a')[d>0?2:0].click()
+ else if(d>0)$('.go')?.click()
+ else if(page==='bridge')location.hash='4'
+ else if(page==='end')location.hash='8'
+ else if(page==='unit2')location.hash='bridge'
+ else if(page==='unit1')location.hash='intro'
+ else location.hash='home'
+}
+let audio,timer,step=0
+$('#music').onclick=async()=>{
+ const b=$('#music')
+ if(timer){clearInterval(timer);timer=null;audio.close();b.setAttribute('aria-pressed','false');return}
+ audio=new AudioContext();await audio.resume();b.setAttribute('aria-pressed','true')
+ const pluck=()=>{
+ const base=[0,7,14,12,9,7,2,4,0,12,9,7,4,2,7,0][step++%16]
+ for(let k=1;k<=4;k++){
+  let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime
+  o.frequency.value=146.83*k*2**(base/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.072/k,t+.035);g.gain.exponentialRampToValueAtTime(.00001,t+5/k)
+  o.connect(g).connect(audio.destination);o.start();o.stop(t+5)
+ }}
+ pluck();timer=setInterval(pluck,1900)
+}
+render()
