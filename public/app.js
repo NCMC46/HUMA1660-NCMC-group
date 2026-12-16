@@ -162,6 +162,7 @@ function render(){
  if(page==='home')cover()
  else if(+page)exhibit(+page)
  else main.innerHTML=page==='index'?indexPage():page==='sources'?sources():page.startsWith('unit')?section(page):essay(page)
+ syncMusic()
  window.scrollTo(0,0)
  document.title=(+page?works[page-1].title+' · ':'')+'山水有情 · HUMA 1660 Group 18'
 }
@@ -180,24 +181,49 @@ document.onkeydown=e=>{
  else if(page==='unit1')location.hash='intro'
  else location.hash='home'
 }
-const music=$('#music'), track=$('#soundtrack')
-track.volume=.42
-function musicState(on,action){
- music.setAttribute('aria-pressed',String(on))
- music.title=music.ariaLabel=action+'《烟波入画》 · 古风 DJ'
- music.querySelector('span').textContent=on?'烟波入画':'音乐'
+// 首页、01–08。使用 B 站外链播放器，页面间仅在曲目改变时重建播放器。
+const playlist=[
+ ['半壶纱','BV1NjPxzGE2o'],
+ ['游山恋','BV1d5i7BYEgz'],
+ ['弱水三千','BV1dovaBTEuH'],
+ ['青丝','BV1Us6nYmEhh'],
+ ['春庭雪','BV1FR3JzqEhk'],
+ ['南山雪','BV18JvzB1ENY'],
+ ['出山','BV1e8Ly6sEdL'],
+ ['琵琶行','BV1Hy5sz8EX5'],
+ ['莫问归期','BV1tKEy6QEwf']
+]
+const music=$('#music'),player=$('#player'),fold=$('#fold'),embed=$('#embed')
+let current=-1
+function syncMusic(){
+ const n=Number(page)||({bridge:4,unit2:5,end:8}[page]||0)
+ const [title,bvid]=playlist[n]
+ const label='《'+title+'》DJ'
+ music.title=music.ariaLabel=(player.hidden?'开启':'关闭')+'配乐 '+label
+ music.setAttribute('aria-pressed',String(!player.hidden))
+ music.querySelector('span').textContent=player.hidden?'音乐':title+' DJ'
+ if(player.hidden||n===current)return
+ current=n
+ $('#song').textContent=label+' ↗'
+ $('#song').href='https://www.bilibili.com/video/'+bvid+'/'
+ const frame=document.createElement('iframe')
+ frame.title=label
+ frame.allow='autoplay; fullscreen'
+ frame.src='https://player.bilibili.com/player.html?bvid='+bvid+'&autoplay=1&muted=0&danmaku=0'
+ embed.replaceChildren(frame)
 }
-musicState(false,'播放')
-track.onplaying=()=>musicState(true,'暂停')
-track.onpause=()=>musicState(false,'播放')
-music.onclick=async()=>{
- if(!track.paused){track.pause();return}
- if(track.error)track.load()
- try{await track.play()}
- catch(err){
-  if(err.name==='AbortError')return
-  musicState(false,'重试播放')
-  music.querySelector('span').textContent='重试'
- }
+function collapse(on){
+ player.classList.toggle('folded',on)
+ fold.textContent=on?'＋':'−'
+ fold.setAttribute('aria-expanded',String(!on))
+ fold.ariaLabel=on?'展开播放器':'收起播放器'
 }
+fold.onclick=()=>collapse(!player.classList.contains('folded'))
+music.onclick=()=>{
+ player.hidden=!player.hidden
+ if(player.hidden){embed.replaceChildren();current=-1}
+ collapse(false)
+ syncMusic()
+}
+$('#stop').onclick=()=>music.click()
 render()

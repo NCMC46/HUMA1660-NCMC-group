@@ -154,3 +154,18 @@ header{background:#fff9e936}
 }
 .loading{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);padding:12px 16px;max-width:72%;font-size:15px}
 .loading:disabled{opacity:.88}
+#player{position:fixed;z-index:14;top:calc(var(--head) + 6px);right:2vw;width:min(336px,95vw);background:var(--paper);border:1px solid var(--line);box-shadow:0 5px 22px #352b1d24}
+#player>div:first-child{display:flex;align-items:center;padding-left:12px;color:var(--red)}
+#song{margin-right:auto;font-size:15px}
+#player button{font:21px Arial;width:40px;height:40px}
+#embed iframe{width:100%;aspect-ratio:16/10;border:none;display:block}
+#player small{display:block;padding:9px;font-size:12px}
+#player.folded{width:auto;position:absolute;top:calc(var(--head) / 2 - 20px);right:var(--pad);border:0;box-shadow:none;background:transparent}
+#player.folded #embed{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+#player.folded #embed iframe{width:330px;height:206px}
+#player.folded small{display:none}
+#player.folded #song{font-size:14px}
+body:has(#player.folded:not([hidden])) #music{visibility:hidden}
+body.lock #player{visibility:hidden}
+@media(max-width:960px){#player.folded #song{display:none}}
+@media(max-width:760px){#player.folded{right:calc(5vw + 43px)}}
