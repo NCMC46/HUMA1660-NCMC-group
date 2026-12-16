@@ -222,7 +222,6 @@ function render(){
   entry.insertAdjacentHTML('beforebegin','<a class="compareLink" href="#compare">并排查看《楼居图》和《丛桂斋图》 ↗</a>')
  }
  syncMusic()
- if(!player.hidden)collapse(true)
  window.scrollTo(0,0)
  document.title=(+page?works[page-1].title+' · ':'')+'山水有情 · HUMA 1660 Group 18'
 }
@@ -254,37 +253,49 @@ const playlist=[
  ['琵琶行','BV1Hy5sz8EX5'],
  ['莫问归期','BV1tKEy6QEwf']
 ]
-const music=$('#music'),player=$('#player'),fold=$('#fold'),embed=$('#embed')
-let current=-1
+const music=$('#music'),embed=$('#embed')
+let current=-1, enabled=true
 function syncMusic(){
  const n=Number(page)||({bridge:4,unit2:5,compare:5,end:8}[page]||0)
  const [title,bvid]=playlist[n]
  const label='《'+title+'》DJ'
- music.title=music.ariaLabel=(player.hidden?'开启':'关闭')+'配乐 '+label
- music.setAttribute('aria-pressed',String(!player.hidden))
- music.querySelector('span').textContent=player.hidden?'音乐':title+' DJ'
- if(player.hidden||n===current)return
+ music.title=music.ariaLabel=(enabled?'关闭':'开启')+'配乐 '+label
+ music.setAttribute('aria-pressed',String(enabled))
+ music.querySelector('span').textContent=enabled?title+' DJ':'音乐'
+ if(!enabled){embed.replaceChildren();current=-1;return}
+ if(n===current)return
  current=n
- $('#song').textContent=label+' ↗'
- $('#song').href='https://www.bilibili.com/video/'+bvid+'/'
  const frame=document.createElement('iframe')
  frame.title=label
- frame.allow='autoplay; fullscreen'
+ frame.tabIndex=-1
+ frame.allow='autoplay'
  frame.src='https://player.bilibili.com/player.html?bvid='+bvid+'&autoplay=1&muted=0&danmaku=0'
  embed.replaceChildren(frame)
 }
-function collapse(on){
- player.classList.toggle('folded',on)
- fold.textContent=on?'＋':'−'
- fold.setAttribute('aria-expanded',String(!on))
- fold.ariaLabel=on?'展开播放器':'收起播放器'
-}
-fold.onclick=()=>collapse(!player.classList.contains('folded'))
 music.onclick=()=>{
- player.hidden=!player.hidden
- if(player.hidden){embed.replaceChildren();current=-1}
- collapse(false)
+ enabled=!enabled
  syncMusic()
 }
-$('#stop').onclick=()=>music.click()
+// Cross-origin player state is private. Check whether this page can start
+// audible media, then retry once on activation if autoplay was restricted.
+function enableOnGesture(){
+ let restricted=true
+ try{
+  const probe=new AudioContext()
+  restricted=probe.state!=='running'
+  probe.close()
+ }catch{}
+ if(!restricted)return
+ function activate(e){
+  if(!e.isTrusted || (e.type==='keydown' && ['Shift','Control','Meta','Alt','Escape'].includes(e.key)))return
+  document.removeEventListener('click',activate,true)
+  document.removeEventListener('keydown',activate,true)
+  if(!enabled||music.contains(e.target))return
+  current=-1
+  syncMusic()
+ }
+ document.addEventListener('click',activate,true)
+ document.addEventListener('keydown',activate,true)
+}
+enableOnGesture()
 render()
