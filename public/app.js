@@ -63,7 +63,7 @@ function exhibit(n){
  main.innerHTML=`<article class="exhibit">
  <section class="viewer">
  <div class="stage"><img draggable="false" alt="${w.title}，${w.points.map(p=>p[0]).join('、')}" src="${art(n)}"></div>
- <div class="tools"><button title="缩小" aria-label="缩小">−</button><button title="全图" class="fit">全图</button><button title="放大" aria-label="放大">＋</button><button title="全屏观画" aria-label="全屏观画">⛶</button></div>
+ <button class="loading" disabled>正在加载图版…</button><div class="tools"><button title="缩小" aria-label="缩小">−</button><button title="全图" class="fit">全图</button><button title="放大" aria-label="放大">＋</button><button title="全屏观画" aria-label="全屏观画">⛶</button></div>
  <div class="overview"><button title="点击缩略图移动视野" aria-label="全图导航"><img draggable="false" alt="" src="${art(n)}"><i></i></button><small>拖动观画 · 缩放看细节</small></div>
  <div class="points">${w.points.map(p=>`<button>${p[0]}</button>`).join('')}</div>
  </section>
@@ -113,7 +113,19 @@ function viewer(w){
   pts.forEach(p=>p.classList.remove('active'))
   locate((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
  }
- resizeView=adapt;img.onload=initial;if(img.complete)initial()
+ const loading=$('.loading')
+ const available=ok=>{
+  for(const el of [...pts,map,...buttons.slice(0,3)])el.disabled=!ok
+  loading.hidden=ok
+ }
+ function loaded(){available(true);initial()}
+ function failed(){loading.disabled=false;loading.textContent='图版未能加载，点击重试'}
+ loading.onclick=()=>{
+  loading.disabled=true;loading.textContent='正在加载图版…'
+  img.src=map.querySelector('img').src=art(works.indexOf(w)+1)+'?retry='+Date.now()
+ }
+ available(false);resizeView=adapt;img.onload=loaded;img.onerror=failed
+ if(img.complete)img.naturalWidth?loaded():failed()
  function zoom(f,px=0,py=0){
   if(!W)return
   const nz=Math.min(16,Math.max(1,z*f))
