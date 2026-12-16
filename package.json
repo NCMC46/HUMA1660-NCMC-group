@@ -2,6 +2,6 @@
   "name": "huma1660-ncmc-group",
   "private": true,
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.cjs"
   }
 }
