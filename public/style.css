@@ -18,13 +18,11 @@ nav a.active:after{content:'';position:absolute;left:20%;right:20%;height:2px;ba
 #menu{display:none}
 #music{gap:3px;height:40px}
 #music i{height:12px;width:1.6px;background:currentColor}
-#music i:nth-child(2){height:22px;animation-delay:-.3s}
-#music i:nth-child(3){height:16px;animation-delay:-.6s}
-#music i:nth-child(4){height:24px;animation-delay:-.9s}
+#music i:nth-child(2){height:22px}
+#music i:nth-child(3){height:16px}
+#music i:nth-child(4){height:24px}
 #music span{margin-left:9px;font-size:15px;letter-spacing:.1em}
 #music[aria-pressed=true]{color:var(--red)}
-#music[aria-pressed=true] i{animation-name:play;animation-iteration-count:infinite;animation-duration:.8s;animation-direction:alternate}
-@keyframes play{to{transform:scaleY(.3)}}
 .home{background:#f6efdd;min-height:100svh;position:relative;isolation:isolate}
 .home main{height:calc(100svh - var(--head));min-height:510px;display:flex;align-items:center}
 .landscape,.landscape:after{position:absolute;inset:0}
@@ -133,6 +131,9 @@ h1{font-size:min(18vw,100px);margin:.25em 0 .22em -.06em}
 .unit,.exhibit{display:block;height:auto}.unit>div+div{padding:35px 7vw 55px}.pagePic{height:34svh}
 article p,.scroll p{font-size:16px;line-height:1.95}.viewer{height:50svh;min-height:315px;padding:12px}
 .tools{right:15px;top:15px}.tools button{height:36px}.points{padding-top:10px;gap:6px}.points button{font-size:14px;padding:8px}
+/* 避开《丛桂斋图》右窗的卷轴。 */
+[data-work="6"] .tools{flex-direction:row}
+[data-work="6"] .tools button+button{border-top:0;border-left:1px solid var(--line)}
 .scroll{overflow:visible;padding:32px 6vw}.pager{position:sticky;bottom:0;background:var(--paper);height:58px;padding:0 6vw;z-index:3}
 .grid{gap:22px 13px}.grid a{font-size:16px}.grid b{font-size:13px;padding-right:0}.grid a div{margin-bottom:9px}
 .pairs{grid-template-columns:1fr}.detail div{aspect-ratio:1.8}
@@ -154,14 +155,10 @@ header{background:#fff9e936}
 }
 .loading{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);padding:12px 16px;max-width:72%;font-size:15px}
 .loading:disabled{opacity:.88}
-#embed{position:fixed;inset:0 auto auto 0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
-#embed iframe{width:336px;height:210px;border:0}
 /* Exhibition credits, citations and paired viewer */
 #draft[hidden]{display:none}
 #draft{letter-spacing:.04em;color:var(--red);font:600 12px var(--song)}
-.credits,.compareLink{display:block;width:fit-content;font-size:15px;margin-top:22px;letter-spacing:.07em}
-.compareLink{color:var(--red);border-bottom:1px solid var(--line);padding-bottom:5px}
-.essay .compareLink{margin:30px auto 0}
+.credits{display:block;width:fit-content;font-size:15px;margin-top:22px;letter-spacing:.07em}
 .prose table{width:100%;border-collapse:collapse;text-align:left}
 .prose td,.prose th{height:58px;padding:8px 18px;border-bottom:1px solid var(--line)}
 .prose th{background:#ede6d6}
@@ -176,14 +173,19 @@ header{background:#fff9e936}
 sup{line-height:1;font-size:13px}
 .dual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3vw}
 .comparison{padding-top:36px}
-.comparison h2{font:normal clamp(26px,3vw,46px) var(--song);margin:16px 0}
+.comparison h2{font:normal clamp(26px,3vw,46px)/1.35 var(--song);margin:16px 0 10px;text-wrap:balance}
+.comparison p{text-align:left;line-height:1.7}
+.comparison .cue{font-size:14px;color:#60574e;margin-top:5px}
 .dual h3{margin:12px 0}
-.pairFrame{height:clamp(270px,46vh,600px);overflow:hidden;display:grid;place-items:center;background:#e4dece}
-.pairFrame img{display:block;max-height:100%;max-width:100%;height:inherit;object-fit:contain;width:100%}
+.pairFrame{aspect-ratio:1.35;overflow:hidden;background:#e4dece;position:relative}
+.pairFrame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .35s ease-out}
 .dual small{display:block;margin:8px 0;color:#5e5444;font-size:14px}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .pick button{padding:9px 10px;border:1px solid var(--line);font-size:14px}
 .pick .active{background:var(--ink);color:white}
+.axes{margin:18px 0 6px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.axes button{padding:10px 20px;font-size:16px;letter-spacing:.08em}
+.axes .active{background:var(--red);border-color:var(--red)}
 .dual .meta{border:0;padding-bottom:15px}
 .comparison .pager{padding:0}
 .viewLabel{text-align:center}
@@ -191,14 +193,19 @@ sup{line-height:1;font-size:13px}
 @media(max-width:760px){
 .credits{font-size:14px;max-width:80vw}
 .cover{margin-top:min(11svh,75px)}
-.comparison{padding:30px 3vw 55px}
-.comparison .eyebrow,.comparison h2{margin-left:3vw}
-.dual h3{font-size:15px;letter-spacing:0}
-.dual small,.dual .meta{font-size:12px;line-height:1.7}
-.dual small{min-height:42px}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.pick button{padding:10px 0;font-size:13px}
-.pairFrame{height:33svh}
+.comparison{padding:30px 5vw 0}
+.comparison .eyebrow,.reading .eyebrow{letter-spacing:.1em}
+.comparison .eyebrow:before,.reading .eyebrow:before{width:24px}
+.dual{grid-template-columns:1fr;gap:28px}
+.dual h3{font-size:18px;margin-top:0}
+.dual small,.dual .meta{font-size:13px;line-height:1.7}
+.dual .meta{padding-bottom:0}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.pick button{padding:10px 0;font-size:13px;letter-spacing:0}
+.axes{position:sticky;top:0;z-index:2;background:var(--paper);margin:10px 0 20px;padding:8px 0}
+.comparison .pager{margin-top:24px}
+.comparison .pager a{gap:4px;font-size:clamp(12px,3.3vw,15px);letter-spacing:0}
+.comparison .pager svg{width:16px}
 .viewLabel{max-width:37vw}
 .detail em{font-size:12px}
 }

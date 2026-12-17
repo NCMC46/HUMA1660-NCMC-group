@@ -8,7 +8,7 @@ const go=(key,label)=>`<a class="go" href="#${key}">${label}${arrow}</a>`
 const link=(url,label)=>`<a target="_blank" rel="noopener noreferrer" href="${url}">${label} ↗</a>`
 const art=n=>'art/'+n+'.jpg'
 const unit=i=>i?'第二单元':'第一单元'
-const order=['intro',...works.flatMap((w,i)=>i===4?['bridge',i+1]:[i+1]),'end'].map(String)
+const order=['intro','1','2','3','4','bridge','5','6','compare','7','8','end']
 let page,slide=0,resizeView
 function menuOpen(on){nav.classList.toggle('open',on);menu.setAttribute('aria-expanded',on);menu.textContent=on?'×':'☰'}
 menu.onclick=()=>menuOpen(!nav.classList.contains('open'))
@@ -25,40 +25,73 @@ function teamPage(){
  return `<article class="essay"><div class="eyebrow">HUMA 1660 · 第十八组</div><h2>策展团队</h2>
  <div class="prose"><table><thead><tr><th>姓名</th><th>主要分工</th></tr></thead><tbody>${team.map(m=>`<tr><td>${m.name}</td><td>${m.role}</td></tr>`).join('')}</tbody></table></div>${go('home','回到首页')}</article>`
 }
+const fullView=['全图',50,50,1]
+const axes=[
+ ['双图全图',fullView,fullView],
+ ['空间界限',['溪桥、院门与密林',38,69,2.6],['木篱、门墙与园石',54,55,1.65]],
+ ['人物显隐',works[4].points[2],works[5].points[1]],
+ ['题识寄意',['题诗与跋语',20,10,4.5],['篆书题名“丛桂斋图”',93,17,3.6]]
+]
 function compare(){
- return `<article class="directory comparison"><div class="eyebrow">文徵明 · 作品对读</div><h2>楼居图与丛桂斋图</h2>
+ const picker=items=>items.map(([label])=>`<button aria-pressed="false">${label}</button>`).join('')
+ return `<article class="directory comparison"><div class="eyebrow">第二单元 · 上 · 文徵明专题对读</div>
+ <h2>同是林间居所，画家盼朋友怎样生活？</h2>
+ <p>“同为树石围住的居所，前幅送老友回林间，此幅贺友人登科。”</p>
+ <p class="cue">立轴宜自下而上，手卷自右向左。点击下方对读视角，可同步放大两幅画的对应细节。</p>
+ <div class="pick axes" role="group" aria-label="对读视角">${picker(axes)}</div>
  <div class="dual">${[5,6].map(n=>{
   const w=works[n-1]
   return `<section><h3><a href="#${n}">${num(n)}　${w.title} ↗</a></h3>
-  <div class="pairFrame"><img src="${art(n)}" alt="${w.title}"></div><small>全图</small>
-  <div class="pick"><button class="active" aria-pressed="true">全图</button>${w.points.map(p=>`<button aria-pressed="false">${p[0]}</button>`).join('')}</div>
+  <div class="pairFrame"><img src="${art(n)}" alt="${w.title}"></div><small aria-live="polite"></small>
+  <div class="pick" role="group" aria-label="${w.title}单幅视角">${picker([fullView,...w.points])}</div>
   <div class="meta">${record(w)}<br>${link(w.url,w.place)}　${w.size} cm</div></section>`
- }).join('')}</div><div class="pager"><a href="#5">${prev} 楼居图</a><a href="#6">丛桂斋图 ${arrow}</a></div></article>`
+ }).join('')}</div>
+ <div class="pager"><a href="#6">${prev} 丛桂斋图</a><a href="#index">05 / 06 对读</a><a href="#7">下组 · 京口送别图 ${arrow}</a></div></article>`
 }
 function bindCompare(){
- resizeView=()=>$$('.pick .active').forEach(btn=>btn.click())
- $$('.dual section').forEach((el,i)=>{
-  const w=works[i+4],img=el.querySelector('img'),buttons=el.querySelectorAll('button')
-  buttons.forEach((btn,k)=>btn.onclick=()=>{
-   buttons.forEach(t=>{t.classList.toggle('active',btn===t);t.setAttribute('aria-pressed',btn===t)})
-   const [label,x,y,m]=w.points[k-1]||['全图',50,50,1]
-   const position=()=>{
-    if(!img.naturalWidth)return
-    const fit=Math.min(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight)
-    const width=img.naturalWidth*fit,height=img.naturalHeight*fit
-    const center=(pos,dim,limit)=>{
-     const max=Math.max(0,(dim*m-limit)/2)
-     return Math.min(max,Math.max(-max,(.5-pos/100)*dim*m))
-    }
-    const dx=center(x,width,img.clientWidth),dy=center(y,height,img.clientHeight)
-    img.style.transform='translate('+dx+'px,'+dy+'px) scale('+m+')'
-   }
-   img.onload=position
-   position()
-   el.querySelector('small').textContent=k?'《'+w.title+'》局部 · '+locationName(x,y)+' · '+label:'全图'
-   img.alt=w.title+' · '+label
+ const synced=$$('.axes button')
+ function select(buttons,index){
+  buttons.forEach((button,i)=>{
+   button.classList.toggle('active',i===index)
+   button.setAttribute('aria-pressed',i===index)
   })
+ }
+ const views=$$('.dual section').map((el,i)=>{
+  const w=works[i+4],img=el.querySelector('img'),buttons=el.querySelectorAll('button')
+  let point=fullView
+  function position(){
+   if(!img.naturalWidth)return
+   const [,x,y,m]=point
+   const fit=Math.min(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight)
+   const offset=(pos,size,limit)=>{
+    const scaled=size*fit*m,max=Math.max(0,(scaled-limit)/2)
+    return Math.min(max,Math.max(-max,(.5-pos/100)*scaled))
+   }
+   const dx=offset(x,img.naturalWidth,img.clientWidth),dy=offset(y,img.naturalHeight,img.clientHeight)
+   img.style.transform=`translate(${dx}px,${dy}px) scale(${m})`
+  }
+  function show(next,index){
+   point=next
+   select(buttons,index)
+   const [label,x,y]=point
+   el.querySelector('small').textContent=point===fullView?label:`《${w.title}》局部 · ${locationName(x,y)} · ${label}`
+   img.alt=w.title+' · '+label
+   position()
+  }
+  img.onload=position
+  buttons.forEach((btn,k)=>btn.onclick=()=>{
+   select(synced,-1)
+   show(k?w.points[k-1]:fullView,k)
+  })
+  return {show,position}
  })
+ function pair(k){
+  select(synced,k)
+  views.forEach((view,i)=>view.show(axes[k][i+1],-1))
+ }
+ synced.forEach((btn,k)=>btn.onclick=()=>pair(k))
+ resizeView=()=>views.forEach(view=>view.position())
+ pair(0)
 }
 function cover(){
  const n=[1,7,8][slide],w=works[n-1]
@@ -91,7 +124,7 @@ function essay(key){
  ${go(first?'unit1':last?'sources':'unit2',first?'第一单元 · 缘景抒怀':last?'文献与图源':'第二单元 · 情有所寄')}</article>`
 }
 function indexPage(){
- return `<article class="directory"><div class="eyebrow">展览全览</div><h2>作品目录</h2><div class="shortcut"><a href="#intro">策展导言</a><a href="#compare">05 / 06　文徵明对读</a><a href="#end">结语</a><a href="#team">策展团队</a></div>
+ return `<article class="directory"><div class="eyebrow">展览全览</div><h2>作品目录</h2><div class="shortcut"><a href="#intro">策展导言</a><a href="#compare">05 / 06 文徵明对读</a><a href="#end">结语</a><a href="#team">策展团队</a></div>
  ${units.map(([title],u)=>`<h3><a href="#unit${u+1}">${unit(u)}　${title} ↗</a></h3>
  <div class="grid">${works.map((w,i)=>Math.floor(i/4)===u?`<a href="#${i+1}"><div style="background-image:url(${art(i+1)});background-position:${['64% 40%','50% 54%','50% 86%','60% 50%','55% 44%','center','67% 77%','46% 65%'][i]}"><span class="crop">局部</span></div><b>${num(i+1)}</b> ${w.title}<small>${w.author} · ${w.verb}</small></a>`:'').join('')}</div>${u?'':'<a href="#bridge" class="jump">单元之间 · 从独坐到相对 ↗</a>'}`).join('')}
  <a href="#end" class="jump">结语 · 水上往来，隔岸相望 ↗</a></article>`
@@ -99,30 +132,34 @@ function indexPage(){
 function sources(){
  return `<article class="essay sources"><div class="eyebrow">HUMA 1660 · 第十八组</div><h2>文献与图源</h2><div class="prose"><h3>参考文献</h3>
  <p>文以诚（Richard Vinograd）. “Family Properties: Personal Context and Cultural Pattern in Wang Meng’s ‘Pien Mountains’ of 1366.” <i>Ars Orientalis</i> 13 (1982), 1–29，参见第 8–13 页。${link(refURL,'DOI 10.2307/4629310')}</p>
- <p>刘九庵：《吴门画家之别号图及鉴别举例》，《故宫博物院院刊》1990 年第 3 期。</p>
- <p>何慕文：《如何读中国画——大都会艺术博物馆藏中国书画精品导览》，北京大学出版社，2015 年。</p>
- <h3>馆藏记录与图版</h3><p>作品按观展顺序排列。尺寸以厘米为单位，纵在前、横在后。封面和对读图均为局部，展品页可查看所用完整图版。</p>
+ <p>刘九庵：《吴门画家之别号图及鉴别举例》，《故宫博物院院刊》1990 年第 3 期，第 54–61 页。</p>
+ <p>何慕文（Maxwell K. Hearn）著、石静译：《如何读中国画——大都会艺术博物馆藏中国书画精品导览》，北京：北京大学出版社，2015 年。</p>
+ <h3>馆藏记录与图版</h3><p>作品按观展顺序排列。尺寸以厘米为单位，纵在前、横在后。封面、单元之间及结语选用局部图版，展品页和文徵明专题对读页可切换全图与局部。</p>
  ${works.map((w,i)=>`<section><b><a href="#${i+1}">${num(i+1)}　${w.author}《${w.title}》</a></b><br>${record(w)}　${w.size} cm
  <br>${link(w.url,w.place+' · 馆藏记录')} ${w.id||''}　${link(imageURL(i),i===2||i===7?'图版 · Wikimedia Commons':'馆方图版')}
  ${i===2?'<br>明沈周夜坐圖　軸。國立故宮博物院，臺北，'+link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+' @ www.npm.gov.tw':''}</section>`).join('')}
+ <small>可选观展伴听：古琴独奏《阳关三叠》（据 1867 年《琴学入门》谱），演奏 Charlie Huang，转码自 ${link('https://commons.wikimedia.org/wiki/File:Guqin-Yangguan_Sandie.ogg','Wikimedia Commons')}（${link('https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0')}）。</small>
  <small>HUMA 1660 · GROUP 18　｜　标题字体 Ma Shan Zheng · <a href="OFL.txt">OFL</a></small></div>${go('home','返回首页')}</article>`
 }
 function exhibit(n){
- const w=works[n-1],u=n>4?1:0
- main.innerHTML=`<article class="exhibit">
+ const w=works[n-1],u=n>4?1:0,paired=n===5||n===6
+ const subtitle=u?(paired?'上 · 文徵明｜以居寄意':'下 · 沈周｜临水送别'):units[0][0]
+ const current=order.indexOf(String(n)),back=n===1?'unit1':order[current-1],next=order[current+1]
+ const nextLabel={bridge:'单元对读',compare:'文徵明对读',end:'结语'}[next]||'下一幅'
+ main.innerHTML=`<article class="exhibit" data-work="${n}">
  <section class="viewer">
  <div class="stage"><img draggable="false" alt="${w.title}，${w.points.map(p=>p[0]).join('、')}" src="${art(n)}"></div>
  <button class="loading" disabled>正在加载图版…</button><div class="tools"><button title="缩小" aria-label="缩小">−</button><button title="全图" class="fit">全图</button><button title="放大" aria-label="放大">＋</button><button title="全屏观画" aria-label="全屏观画">⛶</button></div>
  <div class="overview"><button title="点击缩略图移动视野" aria-label="全图导航"><img draggable="false" alt="" src="${art(n)}"><i></i></button><small class="viewLabel">拖动观画 · 缩放看细节</small></div>
  <div class="points">${w.points.map(p=>`<button>${p[0]}</button>`).join('')}</div>
  </section>
- <section class="reading"><div class="scroll"><div class="eyebrow"><a href="#unit${u+1}">${unit(u)} · ${units[u][0]}</a></div>
+ <section class="reading"><div class="scroll"><div class="eyebrow"><a href="#unit${u+1}">${unit(u)} · ${subtitle}</a></div>
  <h2>${w.title}</h2><div class="meta">${w.author}　${record(w)}<br>${link(w.url,w.place)}　${w.size} cm</div>
- <div class="shortcut">${n===5||n===6?'<a href="#compare">05 / 06　并排对读 ↗</a>':''}<a href="#sources">文献与图源</a></div>
+ <div class="shortcut">${paired?'<a href="#compare">05 / 06 并排对读 ↗</a>':''}<a href="#sources">文献与图源</a></div>
  <h3>${num(n)}　${w.verb}</h3>${w.text.map((p,i)=>`<p>${p}${i===1?`<sup><a href="${w.url}" target="_blank" rel="noopener" aria-label="查看馆藏资料">〔${num(n)}〕</a></sup>`:''}</p>`).join('')}
- <aside class="cite" id="note-${n}">〔${num(n)}〕${link(w.url,w.place+'《'+w.title+'》馆藏说明')} ${w.id||''}<br>${link(imageURL(n-1),'图版来源')}${n===4?'　<a href="#sources">别号图相关文献 ↗</a>':''}</aside>
+ <aside class="cite" id="note-${n}">〔${num(n)}〕${paired?'题识据画面，赠画背景参见':''}${link(w.url,w.place+'《'+w.title+'》馆藏说明')} ${w.id||''}<br>${link(imageURL(n-1),'图版来源')}${n===4?'　<a href="#sources">别号图相关文献 ↗</a>':''}</aside>
  ${n===8?'<figure><img src="art/9.jpg" alt="舟中人与岸上送行者隔水相揖"><figcaption>《京江送别图》局部 · 画幅中下部 · 隔水相揖</figcaption></figure>':''}
- </div><div class="pager"><a href="#${n===1?'unit1':n===5?'bridge':n-1}" aria-label="上一页">${prev}</a><a href="#index">${num(n)} / ${num(works.length)}</a><a href="#${n===4?'bridge':n===works.length?'end':n+1}">${n===4?'单元对读':n===works.length?'结语':'下一幅'} ${arrow}</a></div></section></article>`
+ </div><div class="pager"><a href="#${back}" aria-label="上一页">${prev}</a><a href="#index">${num(n)} / ${num(works.length)}</a><a href="#${next}">${nextLabel} ${arrow}</a></div></section></article>`
  viewer(w)
 }
 function viewer(w){
@@ -209,19 +246,14 @@ function viewer(w){
 }
 function render(){
  page=location.hash.slice(1)||'home';resizeView=null;menuOpen(false)
- if(![...order,'unit1','unit2','index','sources','team','compare'].includes(page))page='home'
+ if(![...order,'unit1','unit2','index','sources','team'].includes(page))page='home'
  document.body.className=page==='home'?'home':+page?'work':'inner'
- $$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(+page||page.startsWith('unit')?'index':page)))
+ $$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(+page||page==='compare'||page.startsWith('unit')?'index':page)))
  if(page==='home')cover()
  else if(+page)exhibit(+page)
  else if(page==='team')main.innerHTML=teamPage()
  else if(page==='compare'){main.innerHTML=compare();bindCompare()}
  else main.innerHTML=page==='index'?indexPage():page==='sources'?sources():page.startsWith('unit')?section(page):essay(page)
- if(page==='unit2'||page==='bridge'){
-  const entry=$('.go')
-  entry.insertAdjacentHTML('beforebegin','<a class="compareLink" href="#compare">并排查看《楼居图》和《丛桂斋图》 ↗</a>')
- }
- syncMusic()
  window.scrollTo(0,0)
  document.title=(+page?works[page-1].title+' · ':'')+'山水有情 · HUMA 1660 Group 18'
 }
@@ -231,9 +263,8 @@ document.onkeydown=e=>{
  if(e.key==='Escape'){menuOpen(false);$('.expanded .tools button:last-child')?.click()}
  if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey)return
  const d=e.key==='ArrowRight'?1:-1
- if(page==='compare'){location.hash=d>0?'6':'5';return}
  if(page==='home')$$('.carousel button')[d>0?1:0].click()
- else if(+page)$$('.pager a')[d>0?2:0].click()
+ else if(+page||page==='compare')$$('.pager a')[d>0?2:0].click()
  else if(d>0)$('.go')?.click()
  else if(page==='bridge')location.hash='4'
  else if(page==='end')location.hash='8'
@@ -241,61 +272,34 @@ document.onkeydown=e=>{
  else if(page==='unit1')location.hash='intro'
  else location.hash='home'
 }
-// 首页、01–08。使用 B 站外链播放器，页面间仅在曲目改变时重建播放器。
-const playlist=[
- ['半壶纱','BV1NjPxzGE2o'],
- ['游山恋','BV1d5i7BYEgz'],
- ['弱水三千','BV1dovaBTEuH'],
- ['青丝','BV1Us6nYmEhh'],
- ['春庭雪','BV1FR3JzqEhk'],
- ['南山雪','BV18JvzB1ENY'],
- ['出山','BV1e8Ly6sEdL'],
- ['琵琶行','BV1Hy5sz8EX5'],
- ['莫问归期','BV1tKEy6QEwf']
-]
-const music=$('#music'),embed=$('#embed')
-let current=-1, enabled=true
-function syncMusic(){
- const n=Number(page)||({bridge:4,unit2:5,compare:5,end:8}[page]||0)
- const [title,bvid]=playlist[n]
- const label='《'+title+'》DJ'
- music.title=music.ariaLabel=(enabled?'关闭':'开启')+'配乐 '+label
- music.setAttribute('aria-pressed',String(enabled))
- music.querySelector('span').textContent=enabled?title+' DJ':'音乐'
- if(!enabled){embed.replaceChildren();current=-1;return}
- if(n===current)return
- current=n
- const frame=document.createElement('iframe')
- frame.title=label
- frame.tabIndex=-1
- frame.allow='autoplay'
- frame.src='https://player.bilibili.com/player.html?bvid='+bvid+'&autoplay=1&muted=0&danmaku=0'
- embed.replaceChildren(frame)
+const music=$('#music'),bgm=$('#bgm')
+let fadeTimer
+function setMusicState(on){
+ music.setAttribute('aria-pressed',String(on))
+ music.title=music.ariaLabel=(on?'暂停':'开启')+'古琴伴听：《阳关三叠》'
+ music.querySelector('span').textContent=on?'暂停':'伴听'
 }
-music.onclick=()=>{
- enabled=!enabled
- syncMusic()
+function rampVolume(target,done){
+ clearInterval(fadeTimer)
+ fadeTimer=setInterval(()=>{
+  const diff=target-bgm.volume
+  if(Math.abs(diff)<=.04){
+   bgm.volume=target;clearInterval(fadeTimer);done?.()
+  }else bgm.volume=Math.min(1,Math.max(0,bgm.volume+Math.sign(diff)*.04))
+ },35)
 }
-// Cross-origin player state is private. Check whether this page can start
-// audible media, then retry once on activation if autoplay was restricted.
-function enableOnGesture(){
- let restricted=true
- try{
-  const probe=new AudioContext()
-  restricted=probe.state!=='running'
-  probe.close()
- }catch{}
- if(!restricted)return
- function activate(e){
-  if(!e.isTrusted || (e.type==='keydown' && ['Shift','Control','Meta','Alt','Escape'].includes(e.key)))return
-  document.removeEventListener('click',activate,true)
-  document.removeEventListener('keydown',activate,true)
-  if(!enabled||music.contains(e.target))return
-  current=-1
-  syncMusic()
+music.onclick=async()=>{
+ if(!bgm.paused){
+  setMusicState(false)
+  rampVolume(0,()=>bgm.pause())
+  return
  }
- document.addEventListener('click',activate,true)
- document.addEventListener('keydown',activate,true)
+ try{
+  bgm.volume=0
+  await bgm.play()
+  setMusicState(true)
+  rampVolume(.45)
+ }catch{setMusicState(false)}
 }
-enableOnGesture()
+bgm.onpause=()=>{if(bgm.volume===0)setMusicState(false)}
 render()
