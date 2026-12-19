@@ -13,7 +13,6 @@ let page,slide=0,resizeView
 function menuOpen(on){nav.classList.toggle('open',on);menu.setAttribute('aria-expanded',on);menu.textContent=on?'×':'☰'}
 menu.onclick=()=>menuOpen(!nav.classList.contains('open'))
 nav.onclick=()=>menuOpen(false)
-$('#draft').hidden=!draft
 const refURL='https://doi.org/10.2307/4629310'
 const imageURL=i=>i===2||i===7?'https://commons.wikimedia.org/wiki/File:'+(i===2?'沈周-夜坐圖.jpg':'沈周京江送别图卷.png'):i===1?'https://www.dpm.org.cn/bigimg/624/0':works[i].url
 const record=w=>[w.date==='明代'?'明代':'明 · '+w.date,w.medium,w.vertical?'立轴':'手卷'].join('　')
@@ -102,7 +101,7 @@ function cover(){
  <h1>山水有情<small>吴门</small></h1>
  <p>明代吴门山水中的空间布局、人物距离与寄意</p>
  ${go('intro','进入展览')}
- <a class="credits" href="#team">策展团队${team.some(m=>m.name)?'　'+team.map(m=>m.name).filter(Boolean).join(' · '):''} ↗</a>
+ <a class="credits" href="#team">策展团队 ↗<span>${team.map(m=>m.name).join(" · ")}</span></a>
  </section>
  <div class="foot"><div class="carousel"><button aria-label="上一幅封面">${prev}</button><b>${num(slide+1)}</b><span><i style="width:${(slide+1)/3*100}%"></i></span>03<button aria-label="下一幅封面">${arrow}</button></div>
  <a class="legend" href="#${n}">明 · ${w.author}《${w.title}》局部 ↗</a></div>`
