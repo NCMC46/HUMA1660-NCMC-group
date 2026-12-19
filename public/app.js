@@ -120,7 +120,7 @@ function essay(key){
  <h2>${first?'山水有情':last?'水上往来，隔岸相望':'从独坐到相对'}</h2>
  ${first?'':last?`<div class="pairs">${detail(1,44,50,255,'石湖清胜图 · 游舟')}${detail(8,45,78,377,'京江送别图 · 离舟')}</div>`:`<div class="pairs">${detail(3,66,81,185,'夜坐图 · 灯前独坐')}${detail(4,61,65,790,'事茗图 · 过桥相访')}${detail(5,70,45,200,'楼居图 · 楼上对谈')}</div>`}
  <div class="prose">${paragraphs(first?intro:last?endText:['从灯前独坐，到过桥相访，再到楼上对谈。沈周的山林围住了一间屋，唐寅的板桥把屋子向来客敞开，文徵明索性让两个人坐到没有墙挡着的楼上。','再读一遍“事茗”。这两个字既指向窗前的茶事，又是朋友的别号。从这里开始，我们多问一个问题。画家把这处山水送给谁，又盼他怎样在这里生活？'])}</div>
- ${first?'<aside class="cite">文以诚，〈Family Properties〉，1982 年，第 8–13 页。'+link(refURL,'论文出处')+'</aside>':''}
+ ${first?'<aside class="cite">'+link('https://hk.art.museum/tc/web/ma/exhibitions-and-events/mini-figures-in-paintings.html','香港艺术馆《画中小人物》')+'</aside>':''}
  ${go(first?'unit1':last?'sources':'unit2',first?'第一单元 · 缘景抒怀':last?'文献与图源':'第二单元 · 情有所寄')}</article>`
 }
 function indexPage(){
@@ -156,7 +156,7 @@ function exhibit(n){
  <section class="reading"><div class="scroll"><div class="eyebrow"><a href="#unit${u+1}">${unit(u)} · ${subtitle}</a></div>
  <h2>${w.title}</h2><div class="meta">${w.author}　${record(w)}<br>${link(w.url,w.place)}　${w.size} cm</div>
  <div class="shortcut">${paired?'<a href="#compare">05 / 06 并排对读 ↗</a>':''}<a href="#sources">文献与图源</a></div>
- <h3>${num(n)}　${w.verb}</h3>${w.text.map((p,i)=>`<p>${p}${i===1?`<sup><a href="${w.url}" target="_blank" rel="noopener" aria-label="查看馆藏资料">〔${num(n)}〕</a></sup>`:''}</p>`).join('')}
+ <h3>${num(n)}　${w.verb}</h3>${w.text.map((p,i)=>`<p>${p}${i===(n===2?w.text.length-1:1)?`<sup><a href="${w.url}" target="_blank" rel="noopener" aria-label="查看馆藏资料">〔${num(n)}〕</a></sup>`:''}</p>`).join('')}
  <aside class="cite" id="note-${n}">〔${num(n)}〕${paired?'题识据画面，赠画背景参见':''}${link(w.url,w.place+'《'+w.title+'》馆藏说明')} ${w.id||''}<br>${link(imageURL(n-1),'图版来源')}${n===4?'　<a href="#sources">别号图相关文献 ↗</a>':''}</aside>
  ${n===8?'<figure><img src="art/9.jpg" alt="舟中人与岸上送行者隔水相揖"><figcaption>《京江送别图》局部 · 画幅中下部 · 隔水相揖</figcaption></figure>':''}
  </div><div class="pager"><a href="#${back}" aria-label="上一页">${prev}</a><a href="#index">${num(n)} / ${num(works.length)}</a><a href="#${next}">${nextLabel} ${arrow}</a></div></section></article>`
