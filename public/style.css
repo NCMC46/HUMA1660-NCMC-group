@@ -1,4 +1,4 @@
-@font-face{font-family:brush;src:url(brush.woff2);font-display:swap}
+@font-face{font-family:brush;src:url(brush.woff2?v=41ee6cf7);font-display:swap}
 :root{--ink:#242a23;--red:#993728;--paper:#f7f3e9;--line:#64583b38;--head:clamp(74px,9.6vh,98px);--pad:5vw;--song:"Songti SC","Noto Serif CJK SC","STSong","SimSun","PMingLiU",serif}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font-family:var(--song);background:var(--paper);-webkit-font-smoothing:antialiased}
@@ -84,7 +84,7 @@ h3{color:var(--red);margin:32px 0 20px;letter-spacing:.14em;font-size:20px}
 .stage{position:relative;overflow:hidden;touch-action:none;user-select:none}
 .stage img{position:absolute;top:50%;left:50%;height:auto;transform-origin:center;max-width:none;pointer-events:none}
 .tools{position:absolute;top:40px;right:36px;flex-direction:column;background:#fffcf2ee;box-shadow:0 3px 18px #30281b15;border-radius:2px}
-.tools button{height:43px;width:48px;font:22px Arial}
+.tools button{height:43px;width:48px;font:22px Arial,var(--song)}
 .tools button+button{border-top:1px solid var(--line)}
 .tools .fit{font:14px var(--song)}
 .points{justify-content:center;padding-top:16px;gap:1vw}
@@ -102,7 +102,7 @@ h3{color:var(--red);margin:32px 0 20px;letter-spacing:.14em;font-size:20px}
 .meta{font-size:15px;line-height:1.9;color:#60574e;border-bottom:1px solid var(--line);padding-bottom:23px}
 .pager{justify-content:space-between;border-top:1px solid var(--line);padding:0 4vw;height:72px}
 .pager a{gap:10px;min-height:44px}
-.pager a:nth-child(2){font:16px Georgia;letter-spacing:.12em}
+.pager a:nth-child(2){font:16px Georgia,var(--song);letter-spacing:.12em}
 .pager a:last-child{color:var(--red)}
 figure{margin:24px 0 0}figure img{width:100%}figcaption{font-size:14px;margin-top:6px}
 @media(max-width:960px){
