@@ -30,13 +30,13 @@ const axes=[
  ['双图全图',fullView,fullView],
  ['空间界限',['溪桥、院门与密林',38,69,2.6],['木篱、门墙与园石',54,55,1.65]],
  ['人物显隐',works[4].points[2],works[5].points[1]],
- ['题识寄意',['题诗与跋语',20,10,4.5],['篆书题名“丛桂斋图”',93,17,3.6]]
+ ['题识寄意',['题诗与跋语',20,10,4.5],['隶书题名“丛桂斋图”',93,17,3.6]]
 ]
 function compare(){
  const picker=items=>items.map(([label])=>`<button aria-pressed="false">${label}</button>`).join('')
  return `<article class="directory comparison"><div class="eyebrow">第二单元 · 上 · 文徵明专题对读</div>
  <h2>同是林间居所，画家盼朋友怎样生活？</h2>
- <p>“同为树石围住的居所，前幅送老友回林间，此幅贺友人登科。”</p>
+ <p>一座尚未落成的高楼，一间秋意渐浓的书斋。文徵明为一位朋友设想退居后的岁月，也为另一位朋友庆贺寒窗有成。同样的树影与墙垣，何以容得下这样不同的两份心意？</p>
  <p class="cue">立轴宜自下而上，手卷自右向左。点击下方对读视角，可同步放大两幅画的对应细节。</p>
  <div class="pick axes" role="group" aria-label="对读视角">${picker(axes)}</div>
  <div class="dual">${[5,6].map(n=>{
@@ -46,6 +46,7 @@ function compare(){
   <div class="pick" role="group" aria-label="${w.title}单幅视角">${picker([fullView,...w.points])}</div>
   <div class="meta">${record(w)}<br>${link(w.url,w.place)}　${w.size} cm</div></section>`
  }).join('')}</div>
+ <p>再看一眼楼上相对而坐的两个人。到了沈周的《京口送别图》，朋友们也这样坐着。楼上可以久坐，船却快要开了。</p>
  <div class="pager"><a href="#6">${prev} 丛桂斋图</a><a href="#index">05 / 06 对读</a><a href="#7">下组 · 京口送别图 ${arrow}</a></div></article>`
 }
 function bindCompare(){
@@ -188,8 +189,9 @@ function viewer(w){
  function initial(){
   reset();if(!W)return
   const i=works.indexOf(w)
-  z=Math.min(i===3?4.8:3.1,Math.max(s.clientWidth/W,s.clientHeight/H))
-  locate([.65,.5,.5,.588,.5,.55,.63,.48][i],[.56,.59,.75,.56,.47,.57,.64,.58][i])
+  // 《楼居图》首屏同时呈现溪桥、院门与楼上人物。
+  z=i===4?1.95:Math.min(i===3?4.8:3.1,Math.max(s.clientWidth/W,s.clientHeight/H))
+  locate([.65,.5,.5,.588,.5,.55,.63,.48][i],[.56,.59,.75,.56,.625,.57,.64,.58][i])
  }
  function adapt(){
   if(!W)return
