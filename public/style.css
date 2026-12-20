@@ -176,7 +176,7 @@ sup{line-height:1;font-size:13px}
 .credits{font-size:14px;max-width:90vw}.credits span{display:block;margin:6px 0 0;letter-spacing:0}.prose td,.prose th{padding:10px 6px}
 .cover{margin-top:min(11svh,75px)}
 .reading .eyebrow{letter-spacing:.1em}
-.comparison .eyebrow:before,.reading .eyebrow:before{width:24px}
+.reading .eyebrow:before{width:24px}
 .viewLabel{max-width:37vw}
 .detail em{font-size:12px}
 }
